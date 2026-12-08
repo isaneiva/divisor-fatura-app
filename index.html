@@ -554,6 +554,9 @@ button, select, summary { cursor: pointer; }
 .more[open] { display: grid; gap: 12px; padding: 12px; border-radius: 12px; background: var(--soft); }
 .field { display: grid; gap: 6px; }
 .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.check input { flex: none; }
+.check.sub { padding-left: 30px; }
+.check.sub.off { opacity: .5; cursor: default; }
 .field label, .field .lbl { font-size: 13px; color: var(--ink-2); }
 .seg-btns { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); justify-self: start; }
 .seg-btn { padding: 7px 12px; border: 0; border-radius: 9px; background: transparent; font-size: 14px; color: var(--ink-2); }
@@ -800,6 +803,8 @@ body.dlg-open { overflow: hidden; }
         </div>
       </div>
       <label class="check" for="exCard"><input type="checkbox" id="exCard" checked><span>Mostrar de qual cartão é cada lançamento</span></label>
+      <label class="check" for="exSplit" id="exSplitLbl" hidden><input type="checkbox" id="exSplit" checked><span>Mostrar quando a compra foi dividida e o valor inteiro do lançamento</span></label>
+      <label class="check sub" for="exParc" id="exParcLbl" hidden><input type="checkbox" id="exParc" checked><span>Nas compras parceladas, mostrar o valor da parcela e o total da pessoa na compra</span></label>
       <div class="field">
         <label for="exNote">Observação no rodapé</label>
         <input class="input" id="exNote" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: chave Pix e data para pagar">
@@ -945,7 +950,7 @@ body.dlg-open { overflow: hidden; }
     fatFormLbl: $('fatFormLbl'), fatMes: $('fatMes'), fatCard: $('fatCard'), fatOk: $('fatOk'), fatCancel: $('fatCancel'), bulkMove: $('bulkMove'),
     menuBtn: $('menuBtn'), menu: $('menu'), cards: $('cards'), next: $('next'), vbar: $('vbar'), vCreate: $('vCreate'),
     addMenuBtn: $('addMenuBtn'), addMenu: $('addMenu'), selBtn: $('selBtn'), selAllWrap: $('selAllWrap'),
-    cardPills: $('cardPills'), vbarText: $('vbarText'), impDest: $('impDest'), impDestBox: $('impDestBox'), exCard: $('exCard'),
+    cardPills: $('cardPills'), vbarText: $('vbarText'), impDest: $('impDest'), impDestBox: $('impDestBox'), exCard: $('exCard'), exSplit: $('exSplit'), exSplitLbl: $('exSplitLbl'), exParc: $('exParc'), exParcLbl: $('exParcLbl'),
     spOvl: $('spOvl'), spTitle: $('spTitle'), spSub: $('spSub'), spClose: $('spClose'), spModeBox: $('spModeBox'), spMode: $('spMode'),
     spList: $('spList'), spAdd: $('spAdd'), spSum: $('spSum'), spSave: $('spSave'), spEqual: $('spEqual'), spRemove: $('spRemove')
   };
@@ -1155,7 +1160,14 @@ body.dlg-open { overflow: hidden; }
     el.exTitle.textContent = p.name;
     el.exTotal.textContent = money(p.cents);
     el.exCount.textContent = plural(p.count, 'lançamento', 'lançamentos');
-    var missing = personRows(p).filter(function (r) { return !clean(r.what); }).length;
+    var pRows = personRows(p);
+    var missing = pRows.filter(function (r) { return !clean(r.what); }).length;
+    var nSplit = pRows.filter(function (r) { return typeof r.of === 'number'; }).length;
+    var nParc = pRows.filter(function (r) { return typeof r.of === 'number' && r.parcelas > 1; }).length;
+    el.exSplitLbl.hidden = !nSplit;
+    el.exParcLbl.hidden = !nParc;
+    el.exParc.disabled = !el.exSplit.checked;
+    el.exParcLbl.classList.toggle('off', !el.exSplit.checked);
     el.exHint.textContent = missing
       ? plural(missing, 'lançamento ainda está', 'lançamentos ainda estão') + ' sem a descrição do que foi. Na fatura, essas linhas saem com um traço.'
       : '';
@@ -2398,8 +2410,10 @@ body.dlg-open { overflow: hidden; }
       var hasWhat = !!clean(r.what);
       var what = hasWhat ? wrapText(probe, r.what, W.what, 3) : ['—'];
       var rcard = showCard && rowFat(r) ? cardName(rowFat(r)) : '';
-      var rof = typeof r.of === 'number' ? 'de ' + moneyPlain(r.of) : '';
-      var rh = Math.max(est.length, what.length, rcard || rof ? 2 : 1) * LH + 12;
+      var xs = r.xs;
+      var rof = xs ? (typeof xs.of === 'number' ? 'de ' + moneyPlain(xs.of) : 'dividida') : '';
+      var rtot = xs && typeof xs.tot === 'number' ? 'sua parte ' + moneyPlain(xs.tot) : '';
+      var rh = Math.max(est.length, what.length, rcard || rof || rtot ? 2 : 1) * LH + 12;
       if (y + rh > LIM) newPage(false, true);
       var ry = y;
       ops.push(function (c) {
@@ -2414,6 +2428,7 @@ body.dlg-open { overflow: hidden; }
         if (r.parcela) { sp(c, '400 8.5px ' + F.mono, C.mute); c.fillText(r.parcela + ' de ' + r.parcelas + (r.pred ? ' prev.' : ''), X.parc, by); }
         sp(c, '500 9px ' + F.mono, r.cents < 0 ? C.credit : C.ink, 'right'); c.fillText(moneyPlain(r.cents), X.amt, by);
         if (rof) { sp(c, '400 7.5px ' + F.sans, C.mute, 'right'); c.fillText(rof, X.amt, by + LH); }
+        if (rtot) { sp(c, '400 7.5px ' + F.sans, C.mute); c.fillText(fit(c, rtot, X.amt - X.parc - 50), X.parc, by + LH); }
         c.fillStyle = C.hair; c.fillRect(MX, ry + rh - 0.5, CW, 0.5);
       });
       y += rh;
@@ -2500,9 +2515,10 @@ body.dlg-open { overflow: hidden; }
       probe.font = '400 11.5px ' + F.mono;
       var metaL = wrapText(probe, meta, CW, 2);
       var part = '';
-      if (typeof r.of === 'number') {
-        part = r.parcela ? 'Compra dividida  ·  parcela de ' + moneyPlain(r.of) : 'Compra dividida  ·  valor total ' + moneyPlain(r.of);
-        if (typeof r.tot === 'number' && r.parcelas > 1) part += '  ·  sua parte na compra: ' + moneyPlain(r.tot);
+      if (r.xs) {
+        part = 'Compra dividida';
+        if (typeof r.xs.of === 'number') part += (r.parcela ? '  ·  parcela de ' : '  ·  valor total ') + moneyPlain(r.xs.of);
+        if (typeof r.xs.tot === 'number') part += '  ·  sua parte na compra: ' + moneyPlain(r.xs.tot);
       }
       probe.font = '500 12px ' + F.sans;
       var partL = part ? wrapText(probe, part, CW, 2) : [];
@@ -2612,6 +2628,18 @@ body.dlg-open { overflow: hidden; }
     var rows = personRows(p);
     if (!rows.length) return null;
     var showCard = el.exCard.checked;
+    // Informações de divisão: xs = null esconde tudo; {} só diz que foi dividida;
+    // of = valor inteiro do lançamento (a parcela, se parcelada); tot = parte da pessoa na compra toda.
+    var showSplit = el.exSplit.checked, showParc = showSplit && el.exParc.checked;
+    rows = rows.map(function (r) {
+      if (typeof r.of !== 'number') return r;
+      var xs = null;
+      if (showSplit) {
+        if (r.parcelas > 1) xs = showParc ? { of: r.of, tot: typeof r.tot === 'number' ? r.tot : r.cents * r.parcelas } : {};
+        else xs = { of: r.of };
+      }
+      return Object.assign({}, r, { xs: xs });
+    });
     // Sem os cartões, nada no arquivo diz de qual cartão é a compra: nem as linhas, nem o título, nem o nome do arquivo.
     var first = viewFats()[0];
     var fatName = showCard ? curFatName() : (first && first.mes ? mesLabel(first.mes) : curFatName());
@@ -2703,6 +2731,19 @@ body.dlg-open { overflow: hidden; }
     try { localStorage.setItem('divisor-fatura-mostrar-cartao', el.exCard.checked ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
     el.preview.hidden = true;
     el.preview.innerHTML = '';
+  });
+  try {
+    if (localStorage.getItem('divisor-fatura-mostrar-divisao') === '0') el.exSplit.checked = false;
+    if (localStorage.getItem('divisor-fatura-mostrar-parcela') === '0') el.exParc.checked = false;
+  } catch (e) { /* sem armazenamento */ }
+  [[el.exSplit, 'divisor-fatura-mostrar-divisao'], [el.exParc, 'divisor-fatura-mostrar-parcela']].forEach(function (pair) {
+    pair[0].addEventListener('change', function () {
+      try { localStorage.setItem(pair[1], pair[0].checked ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
+      el.exParc.disabled = !el.exSplit.checked;
+      el.exParcLbl.classList.toggle('off', !el.exSplit.checked);
+      el.preview.hidden = true;
+      el.preview.innerHTML = '';
+    });
   });
   el.exNote.addEventListener('input', function () { try { localStorage.setItem('divisor-fatura-obs', el.exNote.value); } catch (e) { /* sem armazenamento */ } });
 
