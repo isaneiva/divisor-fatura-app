@@ -476,6 +476,11 @@ button, select, summary { cursor: pointer; }
 .sub { margin: 0; color: var(--on-brand-2); font-size: 13px; }
 .big { margin: 10px 0 0; font: 700 clamp(32px, 9vw, 42px)/1.05 var(--font); letter-spacing: -.03em; color: var(--on-brand); }
 .big-lbl { margin: 8px 0 0; font-size: 13px; color: var(--on-brand-2); }
+.cpills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; }
+.cpill { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .14); color: var(--on-brand); font-size: 13px; font-weight: 600; }
+.cpill span { font-weight: 400; opacity: .8; }
+.cpill:hover { background: rgba(255, 255, 255, .24); }
+.cpill[aria-pressed="true"] { background: #FFFFFF; color: var(--hero); }
 .menu { position: absolute; z-index: 30; right: 10px; top: 60px; min-width: 250px; padding: 6px; display: grid; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
 .menu-item { position: relative; display: block; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; font-size: 15px; color: var(--ink); }
 .menu-item:hover { background: var(--soft); }
@@ -548,6 +553,7 @@ button, select, summary { cursor: pointer; }
 .more[open] summary::after { content: " ⌄"; }
 .more[open] { display: grid; gap: 12px; padding: 12px; border-radius: 12px; background: var(--soft); }
 .field { display: grid; gap: 6px; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); cursor: pointer; }
 .field label, .field .lbl { font-size: 13px; color: var(--ink-2); }
 .seg-btns { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); justify-self: start; }
 .seg-btn { padding: 7px 12px; border: 0; border-radius: 9px; background: transparent; font-size: 14px; color: var(--ink-2); }
@@ -604,6 +610,7 @@ body.selmode .row .sel { display: block; }
 .r-meta .dt { font-weight: 500; color: var(--ink-2); }
 .r-meta .parc { padding: 1px 7px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
 .r-meta .via { padding: 1px 7px; border-radius: 99px; background: var(--soft); }
+.r-meta .ctag { padding: 1px 7px; border-radius: 99px; background: hsl(var(--h) var(--pill-s) var(--pill-bg-l)); color: hsl(var(--h) var(--pill-s) var(--pill-fg-l)); font-weight: 600; }
 .r-meta .tag { padding: 1px 7px; border-radius: 99px; background: var(--violet); color: #fff; font-weight: 600; }
 .r-fields { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
 .what, .who { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: var(--soft); font-size: 14px; color: var(--ink); }
@@ -673,6 +680,7 @@ body.has-bulk .spacer { height: 200px; }
       </button>
     </div>
     <p class="sub" id="sub">Carregando lançamentos…</p>
+    <div class="cpills" id="cardPills" role="group" aria-label="Filtrar por cartão" hidden></div>
     <p class="big-lbl">Total da fatura</p>
     <p class="big" id="sumTotal">R$ —</p>
     <div class="menu" id="menu" hidden>
@@ -751,6 +759,7 @@ body.has-bulk .spacer { height: 200px; }
           <button class="seg-btn" type="button" id="fmtA4" data-fmt="a4" aria-pressed="false">A4</button>
         </div>
       </div>
+      <label class="check" for="exCard"><input type="checkbox" id="exCard" checked><span>Mostrar de qual cartão é cada lançamento</span></label>
       <div class="field">
         <label for="exNote">Observação no rodapé</label>
         <input class="input" id="exNote" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: chave Pix e data para pagar">
@@ -769,6 +778,7 @@ body.has-bulk .spacer { height: 200px; }
       <label for="impText">Um lançamento por linha</label>
       <textarea class="input ta" id="impText" rows="6" spellcheck="false" autocomplete="off" placeholder="12/11 | Padaria | 12,30&#10;10/11 | Loja 3/10 | 123,45&#10;09/11 | Estorno | -10,00"></textarea>
     </div>
+    <label class="field" id="impDestBox" hidden><span class="lbl">Adicionar na fatura do cartão</span><select class="input" id="impDest"></select></label>
     <ol class="rvlist" id="impList" hidden></ol>
     <div class="actions">
       <button class="btn" id="impAdd" type="button" hidden>Adicionar</button>
@@ -863,7 +873,8 @@ body.has-bulk .spacer { height: 200px; }
     fatSel: $('fatSel'), fatNew: $('fatNew'), fatRen: $('fatRen'), fatDel: $('fatDel'), fatForm: $('fatForm'),
     fatFormLbl: $('fatFormLbl'), fatMes: $('fatMes'), fatCard: $('fatCard'), fatOk: $('fatOk'), fatCancel: $('fatCancel'), bulkMove: $('bulkMove'),
     menuBtn: $('menuBtn'), menu: $('menu'), cards: $('cards'), next: $('next'), vbar: $('vbar'), vCreate: $('vCreate'),
-    addMenuBtn: $('addMenuBtn'), addMenu: $('addMenu'), selBtn: $('selBtn'), selAllWrap: $('selAllWrap')
+    addMenuBtn: $('addMenuBtn'), addMenu: $('addMenu'), selBtn: $('selBtn'), selAllWrap: $('selAllWrap'),
+    cardPills: $('cardPills'), vbarText: $('vbarText'), impDest: $('impDest'), impDestBox: $('impDestBox'), exCard: $('exCard')
   };
 
   /* Faturas: cada lançamento guarda o id da fatura; os antigos, sem id, ficam na primeira. */
@@ -1011,6 +1022,7 @@ body.has-bulk .spacer { height: 200px; }
     if (r.parcela) bits.push('<span class="parc" aria-label="Parcela ' + r.parcela + ' de ' + r.parcelas + '">' + r.parcela + '/' + r.parcelas + '</span>');
     if (Object.prototype.hasOwnProperty.call(VIA, r.via)) bits.push('<span class="via">' + esc(VIA[r.via]) + '</span>');
     if (r.pred) bits.push('<span class="tag">prevista</span>');
+    if (isAll()) { var rf = rowFat(r); if (rf) bits.push('<span class="ctag" style="--h:' + hueOf(rf.gk || rf.id) + '">' + esc(cardName(rf)) + '</span>'); }
     return bits.join('');
   }
   function createRow(r) {
@@ -1066,6 +1078,8 @@ body.has-bulk .spacer { height: 200px; }
       li._x.setAttribute('aria-label', 'Tirar o dono da compra em ' + r.name);
     }
     if (document.activeElement !== est && est.value !== r.name) est.value = r.name;
+    var mh = metaHtml(r);
+    if (li._meta !== mh) { li._meta = mh; li.querySelector('.r-meta').innerHTML = mh; }
     var w = r.what || '';
     if (document.activeElement !== what && what.value !== w) what.value = w;
     var o = clean(r.who);
@@ -1262,37 +1276,94 @@ body.has-bulk .spacer { height: 200px; }
     S.fatSums = sums;
   }
   function fatById(id) { for (var i = 0; i < S.fats.length; i++) if (S.fats[i].id === id) return S.fats[i]; return null; }
-  function curFat() { return fatById(S.fat); }
-  function curFatName() { var f = curFat(); return f ? f.name : F0_NAME; }
-  function isVirtual() { var f = curFat(); return !!(f && f.virtual); }
+  /* A visão pode ser uma fatura (um cartão) ou "all:AAAA-MM": todos os cartões daquele mês. */
+  function isAll() { return typeof S.fat === 'string' && S.fat.indexOf('all:') === 0; }
+  function allMes() { return isAll() ? S.fat.slice(4) : ''; }
+  function monthFats(mes) { return S.fats.filter(function (f) { return f.mes === mes; }); }
+  function curFat() { return isAll() ? null : fatById(S.fat); }
+  function viewFats() { if (isAll()) return monthFats(allMes()); var f = curFat(); return f ? [f] : []; }
+  function curFatName() {
+    if (isAll()) return mesLabel(allMes()) + ' · todos os cartões';
+    var f = curFat(); return f ? f.name : F0_NAME;
+  }
+  function isVirtual() { var v = viewFats(); return v.length > 0 && v.every(function (f) { return f.virtual; }); }
+  function cardName(f) { return f ? (f.cartao || (f.mes ? 'Sem cartão' : f.name)) : ''; }
+  function rowFat(r) { return fatById(r.pred ? r.fatura : fatOf(r)); }
+  /* Faturas que aparecem: as criadas, a próxima prevista de cada cartão e as previstas dos meses que já têm fatura criada. */
+  function shownFats() {
+    var lastReal = {}, realMes = {};
+    S.fats.forEach(function (f) {
+      if (f.virtual || !f.mes) return;
+      realMes[f.mes] = true;
+      if (!lastReal[f.gk] || f.mes > lastReal[f.gk]) lastReal[f.gk] = f.mes;
+    });
+    var firstVirt = {};
+    S.fats.forEach(function (f) { if (f.virtual && (!lastReal[f.gk] || f.mes > lastReal[f.gk]) && (!firstVirt[f.gk] || f.mes < firstVirt[f.gk].mes)) firstVirt[f.gk] = f; });
+    var keep = viewFats().map(function (f) { return f.id; });
+    return S.fats.filter(function (f) { return !f.virtual || realMes[f.mes] || firstVirt[f.gk] === f || keep.indexOf(f.id) >= 0; });
+  }
+  function monthKeyOf(f) { return f.mes ? 'm:' + f.mes : f.id; }
   function applyFat() {
     computeFats();
-    if (!fatById(S.fat)) {
-      var saved = '';
-      try { saved = localStorage.getItem('divisor-fatura-atual') || ''; } catch (e) { saved = ''; }
-      var firstReal = S.fats.filter(function (f) { return !f.virtual; })[0];
-      S.fat = fatById(saved) ? saved : (firstReal || S.fats[0]).id;
+    var ok = isAll() ? monthFats(allMes()).length > 1 : !!fatById(S.fat);
+    if (!ok) {
+      var target = S.fat;
+      if (isAll() && monthFats(allMes()).length === 1) target = monthFats(allMes())[0].id;
+      else if (!isAll() || !monthFats(allMes()).length) {
+        var saved = '';
+        try { saved = localStorage.getItem('divisor-fatura-atual') || ''; } catch (e) { saved = ''; }
+        var firstReal = S.fats.filter(function (f) { return !f.virtual; })[0];
+        target = saved.indexOf('all:') === 0 ? saved : (fatById(saved) ? saved : (firstReal || S.fats[0]).id);
+        if (target.indexOf('all:') === 0) {
+          var mf = monthFats(target.slice(4));
+          if (mf.length === 1) target = mf[0].id;
+          else if (!mf.length) target = (firstReal || S.fats[0]).id;
+        }
+      }
+      S.fat = target;
     }
-    var cur = S.fat;
-    S.rows = S.allRows.filter(function (r) { return fatOf(r) === cur; }).concat(S.preds.filter(function (r) { return r.fatura === cur; }));
+    var ids = {};
+    viewFats().forEach(function (f) { ids[f.id] = true; });
+    S.rows = S.allRows.filter(function (r) { return ids[fatOf(r)]; }).concat(S.preds.filter(function (r) { return ids[r.fatura]; }));
     sortRows();
   }
   function renderFats() {
-    var sig = JSON.stringify([S.fat, S.fats.map(function (f) { return [f.id, f.name, f.virtual]; })]);
+    var shown = shownFats();
+    var vf = viewFats();
+    var sig = JSON.stringify([S.fat, shown.map(function (f) { return [f.id, f.name, f.virtual, S.fatSums[f.id] || 0]; })]);
     if (sig !== S.fatSig) {
       S.fatSig = sig;
-      // Na lista ficam as faturas criadas e só a próxima prevista de cada cartão; as demais se abrem pela faixa Próximas.
-      var lastReal = {};
-      S.fats.forEach(function (f) { if (!f.virtual && f.mes && (!lastReal[f.gk] || f.mes > lastReal[f.gk])) lastReal[f.gk] = f.mes; });
-      var firstVirt = {};
-      S.fats.forEach(function (f) { if (f.virtual && (!lastReal[f.gk] || f.mes > lastReal[f.gk]) && (!firstVirt[f.gk] || f.mes < firstVirt[f.gk].mes)) firstVirt[f.gk] = f; });
-      var shown = S.fats.filter(function (f) { return !f.virtual || f.id === S.fat || firstVirt[f.gk] === f; });
-      el.fatSel.innerHTML = shown.map(function (f) {
-        return '<option value="' + esc(f.id) + '">' + esc(f.name + (f.virtual ? ' (prevista)' : '')) + '</option>';
+      // Seletor por mês: um item por mês (todos os cartões juntos); faturas sem mês aparecem pelo nome.
+      var groups = [], byKey = {};
+      shown.forEach(function (f) {
+        var k = monthKeyOf(f);
+        if (!byKey[k]) { byKey[k] = { key: k, mes: f.mes, fats: [] }; groups.push(byKey[k]); }
+        byKey[k].fats.push(f);
+      });
+      el.fatSel.innerHTML = groups.map(function (g) {
+        var label = g.mes ? mesLabel(g.mes) : g.fats[0].name;
+        if (g.fats.length === 1 && g.mes && g.fats[0].cartao) label = g.fats[0].name;
+        if (g.fats.every(function (f) { return f.virtual; })) label += ' (prevista)';
+        return '<option value="' + esc(g.key) + '">' + esc(label) + '</option>';
       }).join('');
-      el.fatSel.value = S.fat;
+      var cur = vf[0];
+      el.fatSel.value = cur ? monthKeyOf(cur) : '';
       fitSel();
-      var others = S.fats.filter(function (f) { return f.id !== S.fat && !f.virtual; });
+      // Filtro de cartões do mês aberto.
+      var mf = cur && cur.mes ? shown.filter(function (f) { return f.mes === cur.mes; }) : [];
+      if (mf.length > 1) {
+        var tot = mf.reduce(function (a, f) { return a + (S.fatSums[f.id] || 0); }, 0);
+        var html = '<button class="cpill" type="button" data-fat="all:' + esc(cur.mes) + '" aria-pressed="' + (isAll() ? 'true' : 'false') + '">Todos os cartões<span>' + esc(moneyPlain(tot)) + '</span></button>';
+        html += mf.map(function (f) {
+          return '<button class="cpill" type="button" data-fat="' + esc(f.id) + '" aria-pressed="' + (!isAll() && f.id === S.fat ? 'true' : 'false') + '">' + esc(cardName(f)) + (f.virtual ? ' · prevista' : '') + '<span>' + esc(moneyPlain(S.fatSums[f.id] || 0)) + '</span></button>';
+        }).join('');
+        el.cardPills.innerHTML = html;
+        el.cardPills.hidden = false;
+      } else {
+        el.cardPills.innerHTML = '';
+        el.cardPills.hidden = true;
+      }
+      var others = S.fats.filter(function (f) { return !f.virtual && (isAll() || f.id !== S.fat); });
       el.bulkMove.innerHTML = '<option value="">Mover para outra fatura…</option>' + others.map(function (f) {
         return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>';
       }).join('');
@@ -1300,20 +1371,32 @@ body.has-bulk .spacer { height: 200px; }
       var cards = {};
       S.fats.forEach(function (f) { if (f.cartao) cards[f.gk] = f.cartao; });
       el.cards.innerHTML = Object.keys(cards).map(function (k) { return '<option value="' + esc(cards[k]) + '"></option>'; }).join('');
+      var dest = vf.filter(function (f) { return !f.virtual; });
+      el.impDest.innerHTML = dest.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(cardName(f)) + '</option>'; }).join('');
+      el.impDestBox.hidden = !(isAll() && dest.length > 1);
     }
     var ro = !S.canWrite || !S.db;
-    var cur = curFat();
-    var virtual = !!(cur && cur.virtual);
+    var single = curFat();
+    var virtual = isVirtual();
     var realCount = S.fats.filter(function (f) { return !f.virtual; }).length;
     el.fatNew.disabled = ro;
-    el.fatRen.disabled = ro || virtual;
-    el.fatDel.disabled = ro || virtual || !cur || cur.n > 0 || realCount < 2;
-    el.fatDel.textContent = cur && cur.n > 0 && !virtual ? 'Excluir fatura (só se estiver vazia)' : 'Excluir fatura';
+    el.fatRen.disabled = ro || !single || single.virtual;
+    el.fatDel.disabled = ro || !single || single.virtual || single.n > 0 || realCount < 2;
+    el.fatRen.textContent = isAll() ? 'Editar mês e cartão (escolha um cartão)' : 'Editar mês e cartão';
+    el.fatDel.textContent = isAll() ? 'Excluir fatura (escolha um cartão)' : (single && single.n > 0 && !single.virtual ? 'Excluir fatura (só se estiver vazia)' : 'Excluir fatura');
     el.vbar.hidden = !virtual;
+    el.vbarText.textContent = isAll()
+      ? 'As faturas deste mês ainda não foram criadas. Aqui aparecem só as parcelas previstas; escolha um cartão para criar a fatura dele.'
+      : 'Esta fatura ainda não foi criada. Aqui aparecem só as parcelas previstas de compras anteriores.';
+    el.vCreate.hidden = isAll();
     el.vCreate.disabled = ro;
     el.addMenuBtn.hidden = virtual;
-    renderNext(cur);
+    renderNext(vf[0]);
   }
+  el.cardPills.addEventListener('click', function (e) {
+    var b = e.target.closest('.cpill');
+    if (b) switchFat(b.getAttribute('data-fat'));
+  });
   /* O seletor nativo tem a largura da opção mais longa; aqui ele fica do tamanho da fatura escolhida. */
   var selCanvas = null;
   function fitSel() {
@@ -1331,11 +1414,29 @@ body.has-bulk .spacer { height: 200px; }
   function renderNext(cur) {
     var html = '';
     if (cur && cur.mes) {
-      var after = S.fats.filter(function (f) { return f.gk === cur.gk && f.mes > cur.mes && S.fatSums[f.id]; })
-        .sort(function (a, b) { return a.mes < b.mes ? -1 : 1; }).slice(0, 8);
-      if (after.length) {
-        html = '<span class="next-lbl">Próximas</span>' + after.map(function (f) {
-          return '<button class="nx" type="button" data-fat="' + esc(f.id) + '">' + esc(mesShort(f.mes)) + (f.virtual ? ' · prevista' : '') + '<b>' + esc(moneyPlain(S.fatSums[f.id])) + '</b></button>';
+      var items = [];
+      if (isAll()) {
+        // Próximos meses somando todos os cartões.
+        var sums = {}, count = {};
+        S.fats.forEach(function (f) {
+          if (!f.mes || f.mes <= cur.mes || !S.fatSums[f.id]) return;
+          sums[f.mes] = (sums[f.mes] || 0) + S.fatSums[f.id];
+          count[f.mes] = (count[f.mes] || 0) + 1;
+        });
+        items = Object.keys(sums).sort().slice(0, 8).map(function (m) {
+          var only = count[m] === 1 ? S.fats.filter(function (f) { return f.mes === m && S.fatSums[f.id]; })[0] : null;
+          var target = only ? only.id : 'all:' + m;
+          var virt = monthFats(m).every(function (f) { return f.virtual; });
+          return { target: target, mes: m, virtual: virt, sum: sums[m] };
+        });
+      } else {
+        items = S.fats.filter(function (f) { return f.gk === cur.gk && f.mes > cur.mes && S.fatSums[f.id]; })
+          .sort(function (a, b) { return a.mes < b.mes ? -1 : 1; }).slice(0, 8)
+          .map(function (f) { return { target: f.id, mes: f.mes, virtual: f.virtual, sum: S.fatSums[f.id] }; });
+      }
+      if (items.length) {
+        html = '<span class="next-lbl">Próximas</span>' + items.map(function (it) {
+          return '<button class="nx" type="button" data-fat="' + esc(it.target) + '">' + esc(mesShort(it.mes)) + (it.virtual ? ' · prevista' : '') + '<b>' + esc(moneyPlain(it.sum)) + '</b></button>';
         }).join('');
       }
     } else if (cur && !cur.virtual && S.rows.some(function (r) { return r.parcela && r.parcela < r.parcelas; })) {
@@ -1350,10 +1451,26 @@ body.has-bulk .spacer { height: 200px; }
     if (b.getAttribute('data-edit')) { openFatForm('ren'); return; }
     switchFat(b.getAttribute('data-fat'));
   });
-  function switchFat(id) {
-    if (id === S.fat || !fatById(id)) { el.fatSel.value = S.fat; return; }
+  /* Valor do seletor de mês: "m:AAAA-MM" abre todos os cartões do mês (ou o único cartão dele). */
+  function resolveView(v) {
+    if (typeof v !== 'string' || !v) return '';
+    if (v.indexOf('m:') === 0) {
+      var mf = shownFats().filter(function (f) { return f.mes === v.slice(2); });
+      if (!mf.length) return '';
+      return mf.length === 1 ? mf[0].id : 'all:' + v.slice(2);
+    }
+    if (v.indexOf('all:') === 0) {
+      var m = monthFats(v.slice(4));
+      return m.length > 1 ? v : (m.length ? m[0].id : '');
+    }
+    return fatById(v) ? v : '';
+  }
+  function switchFat(v) {
+    var id = resolveView(v);
+    if (!id || id === S.fat) { renderFats(); return; }
     if (IMP.state === 'reading' || IMP.state === 'saving' || ((IMP.state === 'review' || IMP.state === 'text') && (IMP.items.length || clean(el.impText.value)))) {
-      el.fatSel.value = S.fat;
+      S.fatSig = '';
+      renderFats();
       toast('Termine ou descarte a leitura aberta antes de trocar de fatura.');
       return;
     }
@@ -1367,6 +1484,9 @@ body.has-bulk .spacer { height: 200px; }
     el.preview.hidden = true;
     el.preview.innerHTML = '';
     closeFatForm();
+    // As linhas mostram o cartão só na visão de todos: refaz a lista ao trocar.
+    rowEls = new Map();
+    el.list.innerHTML = '';
     applyFat();
     renderAll();
     try { window.scrollTo(0, 0); } catch (e) { /* sem rolagem */ }
@@ -1384,7 +1504,7 @@ body.has-bulk .spacer { height: 200px; }
     el.fatFormLbl.textContent = mode === 'new' ? 'Nova fatura' : 'Editar ' + curFatName();
     el.fatOk.textContent = mode === 'new' ? 'Criar' : 'Salvar';
     if (mode === 'new') {
-      el.fatMes.value = cur && cur.virtual ? cur.mes : monthNow(-1);
+      el.fatMes.value = isAll() ? allMes() : (cur && cur.virtual ? cur.mes : monthNow(-1));
       el.fatCard.value = cur ? cur.cartao : '';
     } else {
       el.fatMes.value = cur && cur.mes ? cur.mes : monthNow(-1);
@@ -1813,7 +1933,7 @@ body.has-bulk .spacer { height: 200px; }
     return lines;
   }
 
-  function layoutStatement(person, rows, note, paged, label) {
+  function layoutStatement(person, rows, note, paged, label, showCard) {
     var probe = document.createElement('canvas').getContext('2d');
     var CW = PW - 2 * MX;
     var X = { date: MX + 6, est: MX + 68, what: MX + 224, parc: MX + 382, amt: PW - MX - 6 };
@@ -1872,13 +1992,15 @@ body.has-bulk .spacer { height: 200px; }
       probe.font = '400 9px ' + F.sans;
       var hasWhat = !!clean(r.what);
       var what = hasWhat ? wrapText(probe, r.what, W.what, 3) : ['—'];
-      var rh = Math.max(est.length, what.length) * LH + 12;
+      var rcard = showCard && rowFat(r) ? cardName(rowFat(r)) : '';
+      var rh = Math.max(est.length, what.length, rcard ? 2 : 1) * LH + 12;
       if (y + rh > LIM) newPage(false, true);
       var ry = y;
       ops.push(function (c) {
         if (i % 2 === 1) { c.fillStyle = C.zebra; c.fillRect(MX, ry, CW, rh); }
         var by = ry + 6 + 8.5;
         sp(c, '400 8.5px ' + F.mono, C.ink); c.fillText(dmy(r.date), X.date, by);
+        if (rcard) { sp(c, '400 7.5px ' + F.sans, C.mute); c.fillText(fit(c, rcard, X.est - X.date - 6), X.date, by + LH); }
         sp(c, '500 9px ' + F.sans, C.ink);
         est.forEach(function (t, k) { c.fillText(t, X.est, by + k * LH); });
         sp(c, '400 9px ' + F.sans, hasWhat ? C.ink : C.mute);
@@ -1921,7 +2043,7 @@ body.has-bulk .spacer { height: 200px; }
 
   /* Fatura para ler no celular: página estreita, texto grande, um lançamento por bloco. */
   var MW = 360, MH = 740, MM = 20;
-  function layoutMobile(person, rows, note, paged, label) {
+  function layoutMobile(person, rows, note, paged, label, showCard) {
     var probe = document.createElement('canvas').getContext('2d');
     var CW = MW - 2 * MM;
     var accent = 'hsl(' + person.hue + ',52%,38%)';
@@ -1966,7 +2088,8 @@ body.has-bulk .spacer { height: 200px; }
       var est = wrapText(probe, r.name, CW - aw - 16, 2);
       probe.font = '400 13px ' + F.sans;
       var what = clean(r.what) ? wrapText(probe, r.what, CW, 3) : [];
-      var meta = dmy(r.date) + (r.parcela ? '  ·  Parcela ' + r.parcela + ' de ' + r.parcelas : '') + (r.pred ? '  ·  prevista' : '');
+      var rfat = showCard ? rowFat(r) : null;
+      var meta = dmy(r.date) + (r.parcela ? '  ·  Parcela ' + r.parcela + ' de ' + r.parcelas : '') + (r.pred ? '  ·  prevista' : '') + (rfat ? '  ·  ' + cardName(rfat) : '');
       var rh = 14 + est.length * 18 + 17 + (what.length ? 4 + what.length * 17 : 0) + 10;
       if (y + rh > LIM) newPage(false);
       var ry = y;
@@ -2015,7 +2138,7 @@ body.has-bulk .spacer { height: 200px; }
 
   function buildPages(ctx, paged) {
     var label = ('Fatura · ' + ctx.fatName).toUpperCase();
-    return S.fmt === 'a4' ? layoutStatement(ctx.person, ctx.rows, ctx.note, paged, label) : layoutMobile(ctx.person, ctx.rows, ctx.note, paged, label);
+    return S.fmt === 'a4' ? layoutStatement(ctx.person, ctx.rows, ctx.note, paged, label, ctx.showCard) : layoutMobile(ctx.person, ctx.rows, ctx.note, paged, label, ctx.showCard);
   }
   /* Limita a escala para a imagem caber no tamanho máximo de canvas dos navegadores de celular. */
   function safeScale(pages, want) {
@@ -2065,7 +2188,11 @@ body.has-bulk .spacer { height: 200px; }
     if (!p) return null;
     var rows = personRows(p);
     if (!rows.length) return null;
-    return { person: p, rows: rows, note: clean(el.exNote.value), fatName: curFatName() };
+    var showCard = el.exCard.checked;
+    // Sem os cartões, nada no arquivo diz de qual cartão é a compra: nem as linhas, nem o título, nem o nome do arquivo.
+    var first = viewFats()[0];
+    var fatName = showCard ? curFatName() : (first && first.mes ? mesLabel(first.mes) : curFatName());
+    return { person: p, rows: rows, note: clean(el.exNote.value), fatName: fatName, showCard: showCard };
   }
   /* Nome de arquivo sem acentos: alguns navegadores trocam nomes acentuados por "download". */
   function safeName(s) { return clean(String(s).replace(/ · /g, ' - ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, ' ')).slice(0, 60) || 'Pessoa'; }
@@ -2148,6 +2275,12 @@ body.has-bulk .spacer { height: 200px; }
   el.btnShareJpg.addEventListener('click', function () { runExport('jpg', true); });
 
   try { el.exNote.value = localStorage.getItem('divisor-fatura-obs') || ''; } catch (e) { /* sem armazenamento */ }
+  try { if (localStorage.getItem('divisor-fatura-mostrar-cartao') === '0') el.exCard.checked = false; } catch (e) { /* sem armazenamento */ }
+  el.exCard.addEventListener('change', function () {
+    try { localStorage.setItem('divisor-fatura-mostrar-cartao', el.exCard.checked ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
+    el.preview.hidden = true;
+    el.preview.innerHTML = '';
+  });
   el.exNote.addEventListener('input', function () { try { localStorage.setItem('divisor-fatura-obs', el.exNote.value); } catch (e) { /* sem armazenamento */ } });
 
   /* ---------- formato da fatura ---------- */
@@ -2617,7 +2750,7 @@ body.has-bulk .spacer { height: 200px; }
     IMP.state = 'saving';
     renderImp();
     var ord = S.allRows.reduce(function (m, r) { return Math.max(m, r.ord || 0); }, 0);
-    var fat = S.fat || F0;
+    var fat = isAll() ? (el.impDest.value || (viewFats().filter(function (f) { return !f.virtual; })[0] || {}).id) : (S.fat || F0);
     if (isVirtual()) { toast('Esta fatura ainda não foi criada. Toque em Criar esta fatura antes de adicionar lançamentos.'); IMP.state = 'review'; renderImp(); return; }
     var done = 0;
     var failed = null;
