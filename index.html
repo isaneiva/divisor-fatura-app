@@ -621,6 +621,19 @@ body.selmode .row .sel { display: block; }
 .whobox:not(.has) .dot { display: none; }
 .who.has { padding-left: 24px; padding-right: 34px; font-weight: 600; background: hsl(var(--h) var(--pill-s) var(--pill-bg-l)); color: hsl(var(--h) var(--pill-s) var(--pill-fg-l)); }
 .who-x { position: absolute; right: 3px; top: 50%; width: 32px; height: 32px; margin-top: -16px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: hsl(var(--h, 0) var(--pill-s) var(--pill-fg-l)); font-size: 18px; line-height: 1; }
+.r-fields.sp3 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 38px; }
+.splitbtn { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 10px; background: var(--soft); color: var(--ink-2); }
+.splitbtn:hover { border-color: var(--line); color: var(--brand); }
+.splitbtn[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); }
+.splitbtn svg { width: 20px; height: 20px; }
+.whosplit { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: var(--brand-soft); color: var(--brand); font-size: 14px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.splits { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.spp { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px; border: 0; border-radius: 99px; background: hsl(var(--h) var(--pill-s) var(--pill-bg-l)); color: hsl(var(--h) var(--pill-s) var(--pill-fg-l)); font-size: 13px; font-weight: 600; text-align: left; }
+.spp .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--h) 55% var(--dot-l)); }
+.spp .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spp b { font-weight: 700; white-space: nowrap; }
+.spp small { font-size: 12px; font-weight: 400; opacity: .8; white-space: nowrap; }
+.amt small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); text-align: right; }
 .row.pred { background: var(--violet-soft); border: 1px dashed var(--violet); box-shadow: none; }
 .row.pred .est-t, .row.pred .amt { color: var(--ink); }
 .est-t { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 30px; }
@@ -664,6 +677,33 @@ body.has-bulk .spacer { height: 200px; }
   .rv { grid-template-columns: 28px 124px minmax(0, 1.6fr) 124px 92px minmax(0, 1fr); grid-template-areas: "on dt nm vl pc tg"; }
   .rv-on { align-self: center; margin-top: 0; }
 }
+/* janela de divisão */
+.ovl { position: fixed; inset: 0; z-index: 35; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 18, .45); }
+.dlg { width: 100%; max-width: 560px; max-height: calc(100% - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; display: grid; gap: 14px; background: var(--card); color: var(--ink); border-radius: 20px 20px 0 0; box-shadow: var(--shadow);
+  padding-top: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 600px) { .ovl { align-items: center; } .dlg { border-radius: 20px; } }
+.dlg-head { display: flex; align-items: flex-start; gap: 10px; }
+.dlg-head > div { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.dlg-kicker { margin: 0; font-size: 12px; font-weight: 600; color: var(--brand); letter-spacing: .02em; }
+.dlg-title { margin: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.dlg-x { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--soft); font-size: 20px; line-height: 1; color: var(--ink-2); }
+.splist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sprow { display: grid; grid-template-columns: minmax(0, 1fr) 132px 28px; gap: 6px; align-items: center; }
+.sprow .whobox .input { padding-left: 26px; }
+.sprow .whobox:not(.has) .input { padding-left: 12px; }
+.sp-val { text-align: right; font-variant-numeric: tabular-nums; }
+.sp-del { width: 28px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 20px; line-height: 1; color: var(--ink-3); }
+.sp-del:hover { background: var(--soft); color: var(--danger); }
+.sp-del:disabled { visibility: hidden; }
+.sp-sum { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; }
+.sp-sum .ln { display: flex; justify-content: space-between; gap: 10px; }
+.sp-sum .ln span:first-child { color: var(--ink-2); min-width: 0; }
+.sp-sum .ln b { white-space: nowrap; }
+.sp-sum .bad { color: var(--danger); font-weight: 600; }
+.sp-sum .inst { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.dlg .actions .btn.danger { margin-left: auto; }
+body.dlg-open { overflow: hidden; }
 .toast { position: fixed; z-index: 40; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); max-width: min(92vw, 460px); padding: 11px 16px; border-radius: 12px; background: var(--ink); color: var(--card); font-size: 14px; box-shadow: var(--shadow); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -832,6 +872,37 @@ body.has-bulk .spacer { height: 200px; }
   </div>
 </div>
 
+<div class="ovl" id="spOvl" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+    <div class="dlg-head">
+      <div>
+        <p class="dlg-kicker">Dividir entre pessoas</p>
+        <h2 class="dlg-title" id="spTitle"></h2>
+        <p class="hint" id="spSub"></p>
+      </div>
+      <button class="dlg-x" id="spClose" type="button" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="field" id="spModeBox" hidden>
+      <span class="lbl">Os valores que você digitar são</span>
+      <div class="seg-btns" id="spMode" role="group" aria-label="Os valores são">
+        <button class="seg-btn" type="button" data-mode="total" aria-pressed="true">Da compra toda</button>
+        <button class="seg-btn" type="button" data-mode="parcela" aria-pressed="false">De cada parcela</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl">Quem paga quanto. Deixe o valor em branco para quem fica com o resto.</span>
+      <ul class="splist" id="spList"></ul>
+      <button class="link" id="spAdd" type="button" style="justify-self:start">+ Adicionar pessoa</button>
+    </div>
+    <div class="sp-sum" id="spSum" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn" id="spSave" type="button">Salvar divisão</button>
+      <button class="btn ghost" id="spEqual" type="button">Dividir igual</button>
+      <button class="btn danger" id="spRemove" type="button">Desfazer divisão</button>
+    </div>
+  </div>
+</div>
+
 <datalist id="people"></datalist>
 <datalist id="cards"></datalist>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -874,7 +945,9 @@ body.has-bulk .spacer { height: 200px; }
     fatFormLbl: $('fatFormLbl'), fatMes: $('fatMes'), fatCard: $('fatCard'), fatOk: $('fatOk'), fatCancel: $('fatCancel'), bulkMove: $('bulkMove'),
     menuBtn: $('menuBtn'), menu: $('menu'), cards: $('cards'), next: $('next'), vbar: $('vbar'), vCreate: $('vCreate'),
     addMenuBtn: $('addMenuBtn'), addMenu: $('addMenu'), selBtn: $('selBtn'), selAllWrap: $('selAllWrap'),
-    cardPills: $('cardPills'), vbarText: $('vbarText'), impDest: $('impDest'), impDestBox: $('impDestBox'), exCard: $('exCard')
+    cardPills: $('cardPills'), vbarText: $('vbarText'), impDest: $('impDest'), impDestBox: $('impDestBox'), exCard: $('exCard'),
+    spOvl: $('spOvl'), spTitle: $('spTitle'), spSub: $('spSub'), spClose: $('spClose'), spModeBox: $('spModeBox'), spMode: $('spMode'),
+    spList: $('spList'), spAdd: $('spAdd'), spSum: $('spSum'), spSave: $('spSave'), spEqual: $('spEqual'), spRemove: $('spRemove')
   };
 
   /* Faturas: cada lançamento guarda o id da fatura; os antigos, sem id, ficam na primeira. */
@@ -902,19 +975,88 @@ body.has-bulk .spacer { height: 200px; }
     toastTimer = setTimeout(function () { el.toast.hidden = true; }, 4200);
   }
 
+  /* ---------- divisão de um lançamento entre pessoas ----------
+     split = [{who, cents, tot?, rest?}]: cents é a parte nesta parcela (a soma dá o valor do lançamento);
+     tot é a parte na compra toda, quando a divisão foi feita pelo total; rest marca quem fica com o resto. */
+  function restIndex(list) {
+    for (var i = 0; i < list.length; i++) if (list[i].rest) return i;
+    return list.length - 1;
+  }
+  function cleanSplit(v, cents) {
+    if (!Array.isArray(v) || v.length < 2 || v.length > 12) return null;
+    var out = [], seen = {};
+    for (var i = 0; i < v.length; i++) {
+      var x = v[i];
+      if (!x || typeof x !== 'object') return null;
+      var who = clean(x.who).slice(0, 40), k = keyOf(who);
+      if (!k || seen[k]) return null;
+      seen[k] = true;
+      if (typeof x.cents !== 'number' || !isFinite(x.cents)) return null;
+      var o = { who: who, cents: Math.round(x.cents) };
+      if (typeof x.tot === 'number' && isFinite(x.tot)) o.tot = Math.round(x.tot);
+      if (x.rest === true) o.rest = true;
+      out.push(o);
+    }
+    if (typeof cents === 'number' && isFinite(cents)) {
+      var sum = out.reduce(function (a, o) { return a + o.cents; }, 0);
+      if (sum !== cents) { var ri = restIndex(out); out[ri].cents += cents - sum; }
+    }
+    return out;
+  }
+  /* Parte de cada um na parcela q de n: pelo total, o centavo que sobra vai para as primeiras parcelas;
+     quem fica com o resto absorve a diferença para a soma bater com o valor da parcela. */
+  function splitForInst(split, cents, q, n) {
+    var out = split.map(function (s) {
+      var c = s.cents;
+      if (typeof s.tot === 'number' && n >= 1) {
+        var b = Math.floor(s.tot / n), rem = s.tot - b * n;
+        c = b + (q <= rem ? 1 : 0);
+      }
+      var o = { who: s.who, cents: c };
+      if (typeof s.tot === 'number') o.tot = s.tot;
+      if (s.rest) o.rest = true;
+      return o;
+    });
+    var ri = restIndex(out), others = 0;
+    out.forEach(function (o, i) { if (i !== ri) others += o.cents; });
+    out[ri].cents = cents - others;
+    return out;
+  }
+  function shares(r) {
+    if (r.split && r.split.length) return r.split;
+    var o = clean(r.who);
+    return o ? [{ who: o, cents: r.cents }] : [];
+  }
+  function shareOf(r, key) {
+    var sh = shares(r);
+    for (var i = 0; i < sh.length; i++) if (keyOf(sh[i].who) === key) return sh[i];
+    return null;
+  }
+  function viewKey() { return S.view.indexOf('p:') === 0 ? S.view.slice(2) : ''; }
+  /* Valor que conta na visão atual: na visão de uma pessoa, só a parte dela. */
+  function viewCents(r) {
+    var k = viewKey();
+    if (!k) return r.cents;
+    var sh = shareOf(r, k);
+    return sh ? sh.cents : r.cents;
+  }
+
   /* ---------- dados derivados ---------- */
   function computePeople() {
     var m = new Map();
     var total = 0, assigned = 0, noneCount = 0;
     S.rows.forEach(function (r) {
       total += r.cents;
-      var k = keyOf(r.who);
-      if (!k) { noneCount++; return; }
+      var sh = shares(r);
+      if (!sh.length) { noneCount++; return; }
       assigned += r.cents;
-      var p = m.get(k);
-      if (!p) { p = { key: k, name: clean(r.who), hue: hueOf(k), count: 0, cents: 0 }; m.set(k, p); }
-      p.count++;
-      p.cents += r.cents;
+      sh.forEach(function (s) {
+        var k = keyOf(s.who);
+        var p = m.get(k);
+        if (!p) { p = { key: k, name: clean(s.who), hue: hueOf(k), count: 0, cents: 0 }; m.set(k, p); }
+        p.count++;
+        p.cents += s.cents;
+      });
     });
     S.peopleMap = m;
     S.people = Array.from(m.values()).sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); });
@@ -927,15 +1069,23 @@ body.has-bulk .spacer { height: 200px; }
   }
   function currentPerson() { return S.view.indexOf('p:') === 0 ? S.peopleMap.get(S.view.slice(2)) || null : null; }
   function personRows(p) {
-    return S.rows.filter(function (r) { return keyOf(r.who) === p.key; }).sort(function (a, b) {
+    var out = [];
+    S.rows.forEach(function (r) {
+      var sh = shareOf(r, p.key);
+      if (!sh) return;
+      if (r.split && r.split.length) out.push(Object.assign({}, r, { cents: sh.cents, of: r.cents, tot: typeof sh.tot === 'number' ? sh.tot : null }));
+      else out.push(r);
+    });
+    return out.sort(function (a, b) {
       return a.date < b.date ? -1 : a.date > b.date ? 1 : b.ord - a.ord;
     });
   }
   function passes(r) {
-    if (S.view === 'none' && keyOf(r.who)) return false;
-    if (S.view.indexOf('p:') === 0 && keyOf(r.who) !== S.view.slice(2)) return false;
+    var sh = shares(r);
+    if (S.view === 'none' && sh.length) return false;
+    if (S.view.indexOf('p:') === 0 && !shareOf(r, S.view.slice(2))) return false;
     var q = keyOf(S.q);
-    if (q && keyOf(r.name + ' ' + r.what + ' ' + r.who).indexOf(q) === -1) return false;
+    if (q && keyOf(r.name + ' ' + r.what + ' ' + sh.map(function (s) { return s.who; }).join(' ')).indexOf(q) === -1) return false;
     return true;
   }
   function visibleRows() { return S.rows.filter(function (r) { return r.id === S.focusId || passes(r); }); }
@@ -1035,11 +1185,14 @@ body.has-bulk .spacer { height: 200px; }
         '<div class="r-top"><input class="est" id="n-' + r.id + '" type="text" maxlength="80" autocomplete="off" aria-label="Nome do estabelecimento">' +
           '<span class="amt' + (r.cents < 0 ? ' neg' : '') + '">' + money(r.cents) + '</span></div>' +
         '<div class="r-meta">' + metaHtml(r) + '</div>' +
-        '<div class="r-fields">' +
+        '<div class="r-fields sp3">' +
           '<input class="what" id="w-' + r.id + '" type="text" maxlength="120" autocomplete="off" placeholder="O que foi?">' +
           '<div class="whobox"><i class="dot"></i><input class="who" id="o-' + r.id + '" type="text" maxlength="40" list="people" autocomplete="off" placeholder="De quem?">' +
-          '<button class="who-x" type="button" hidden>&times;</button></div>' +
+          '<button class="who-x" type="button" hidden>&times;</button>' +
+          '<button class="whosplit" type="button" hidden></button></div>' +
+          '<button class="splitbtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M14.5 14.3c.8-.5 1.6-.8 2.5-.8 2.2 0 4 1.6 4.5 4.5"/></svg></button>' +
         '</div>' +
+        '<div class="splits" hidden></div>' +
       '</div>';
     li._sel = li.querySelector('.sel');
     li._est = li.querySelector('.est');
@@ -1047,17 +1200,37 @@ body.has-bulk .spacer { height: 200px; }
     li._who = li.querySelector('.who');
     li._box = li.querySelector('.whobox');
     li._x = li.querySelector('.who-x');
+    li._ws = li.querySelector('.whosplit');
+    li._sb = li.querySelector('.splitbtn');
+    li._sp = li.querySelector('.splits');
+    li._amt = li.querySelector('.amt');
     return li;
   }
   /* Parcela prevista: só leitura; dono e descrição vêm da compra original. */
+  function splitPills(sh, btn) {
+    return sh.map(function (s) {
+      var k = keyOf(s.who);
+      var tag = btn ? 'button type="button" class="spp"' : 'span class="spp"';
+      var close = btn ? 'button' : 'span';
+      return '<' + tag + ' style="--h:' + hueOf(k) + '"' + (typeof s.tot === 'number' ? ' title="' + esc(s.who + ': ' + moneyPlain(s.tot) + ' na compra toda') + '"' : '') + '><i class="dot"></i><span class="nm">' + esc(s.who) + '</span><b>' + money(s.cents) + '</b>' +
+        (typeof s.tot === 'number' ? '<small>de ' + money(s.tot) + '</small>' : '') + '</' + close + '>';
+    }).join('');
+  }
+  function amtHtml(r) {
+    var k = viewKey();
+    var sh = k && r.split && r.split.length ? shareOf(r, k) : null;
+    if (sh) return money(sh.cents) + '<small>de ' + money(r.cents) + '</small>';
+    return money(r.cents);
+  }
   function predHtml(r) {
     var o = clean(r.who);
     var pv = '';
     if (clean(r.what)) pv += '<span>' + esc(r.what) + '</span>';
-    if (o) pv += '<span><i class="dot" style="--h:' + hueOf(keyOf(o)) + '"></i>' + esc(o) + '</span>';
+    if (r.split && r.split.length) r.split.forEach(function (x) { pv += '<span><i class="dot" style="--h:' + hueOf(keyOf(x.who)) + '"></i>' + esc(x.who) + ' · ' + money(x.cents) + '</span>'; });
+    else if (o) pv += '<span><i class="dot" style="--h:' + hueOf(keyOf(o)) + '"></i>' + esc(o) + '</span>';
     return '<span class="sel-gap"></span>' +
       '<div class="r-main" title="Prevista a partir da fatura ' + esc(r.src) + '. Para mudar o dono ou a descrição, edite a compra nessa fatura.">' +
-        '<div class="r-top"><span class="est-t">' + esc(r.name) + '</span><span class="amt' + (r.cents < 0 ? ' neg' : '') + '">' + money(r.cents) + '</span></div>' +
+        '<div class="r-top"><span class="est-t">' + esc(r.name) + '</span><span class="amt' + (r.cents < 0 ? ' neg' : '') + '">' + amtHtml(r) + '</span></div>' +
         '<div class="r-meta">' + metaHtml(r) + '</div>' +
         (pv ? '<div class="pv">' + pv + '</div>' : '') +
       '</div>';
@@ -1082,16 +1255,36 @@ body.has-bulk .spacer { height: 200px; }
     if (li._meta !== mh) { li._meta = mh; li.querySelector('.r-meta').innerHTML = mh; }
     var w = r.what || '';
     if (document.activeElement !== what && what.value !== w) what.value = w;
-    var o = clean(r.who);
+    var ah = amtHtml(r);
+    if (li._ah !== ah) { li._ah = ah; li._amt.innerHTML = ah; }
+    var isSplit = !!(r.split && r.split.length);
+    var o = isSplit ? '' : clean(r.who);
     if (document.activeElement !== who && who.value !== o) who.value = o;
+    who.hidden = isSplit;
     who.classList.toggle('has', !!o);
     li._box.classList.toggle('has', !!o);
     if (o) li._box.style.setProperty('--h', hueOf(keyOf(o))); else li._box.style.removeProperty('--h');
+    li._ws.hidden = !isSplit;
+    li._sb.setAttribute('aria-pressed', isSplit ? 'true' : 'false');
+    if (li._nm2 !== r.name) {
+      li._nm2 = r.name;
+      li._sb.setAttribute('aria-label', 'Dividir a compra em ' + r.name + ' entre pessoas');
+      li._sb.title = 'Dividir entre pessoas';
+    }
+    var sph = isSplit ? splitPills(r.split, true) : '';
+    if (li._sph !== sph) {
+      li._sph = sph;
+      li._sp.innerHTML = sph;
+      li._sp.hidden = !isSplit;
+      li._ws.textContent = isSplit ? 'Dividido · ' + r.split.length : '';
+      li._ws.setAttribute('aria-label', isSplit ? 'Dividido entre ' + plural(r.split.length, 'pessoa', 'pessoas') + '. Toque para editar.' : '');
+    }
     var on = S.sel.has(r.id);
     if (sel.checked !== on) sel.checked = on;
     li.classList.toggle('is-sel', on);
     var ro = !S.canWrite;
     what.readOnly = ro; who.readOnly = ro; est.readOnly = ro; sel.disabled = ro;
+    li._sb.hidden = ro;
     li._x.hidden = !o || ro;
   }
 
@@ -1112,7 +1305,7 @@ body.has-bulk .spacer { height: 200px; }
   function renderList() {
     var vis = visibleRows();
     var sums = {}, counts = {};
-    vis.forEach(function (r) { var mo = r.date.slice(0, 7); sums[mo] = (sums[mo] || 0) + r.cents; counts[mo] = (counts[mo] || 0) + 1; });
+    vis.forEach(function (r) { var mo = r.date.slice(0, 7); sums[mo] = (sums[mo] || 0) + viewCents(r); counts[mo] = (counts[mo] || 0) + 1; });
     var nodes = [];
     var cur = '';
     vis.forEach(function (r) {
@@ -1132,7 +1325,7 @@ body.has-bulk .spacer { height: 200px; }
     }
     while (el.list.children.length > nodes.length) el.list.removeChild(el.list.lastChild);
     el.list.hidden = nodes.length === 0;
-    el.lancCount.textContent = vis.length ? plural(vis.length, 'lançamento', 'lançamentos') + ' · ' + money(vis.reduce(function (a, r) { return a + r.cents; }, 0)) : '';
+    el.lancCount.textContent = vis.length ? plural(vis.length, 'lançamento', 'lançamentos') + ' · ' + money(vis.reduce(function (a, r) { return a + viewCents(r); }, 0)) : '';
     renderEmpty(vis.length);
     renderSelAll(vis);
   }
@@ -1258,7 +1451,8 @@ body.has-bulk .spacer { height: 200px; }
         preds.push({
           id: 'pv~' + r.id + '~' + q, pred: true, src: f.name, fatura: target, ord: r.ord,
           date: r.date, name: r.name, cents: r.cents, parcela: q, parcelas: r.parcelas,
-          via: r.via, what: r.what, who: r.who, raw: r.raw
+          via: r.via, what: r.what, who: r.who, raw: r.raw,
+          split: r.split && r.split.length ? splitForInst(r.split, r.cents, q, r.parcelas) : null
         });
       }
     });
@@ -1712,12 +1906,14 @@ body.has-bulk .spacer { height: 200px; }
     var row = S.byId.get(id);
     if (!row || !S.db || !S.canWrite) return Promise.resolve(false);
     var k = id + '|' + f;
-    if (clean(row[f]) === v || lastSent.get(k) === v) return Promise.resolve(true);
+    var dropSplit = f === 'who' && row.split && row.split.length;
+    if (!dropSplit && (clean(row[f]) === v || lastSent.get(k) === v)) return Promise.resolve(true);
     lastSent.set(k, v);
     var prev = chains.get(id) || Promise.resolve();
     var next = prev.then(function () {
       var patch = extra ? Object.assign({}, extra) : {};
       patch[f] = v;
+      if (dropSplit) patch.split = null;
       return S.db.collection(COL).doc(id).update(patch);
     }).then(function () { return true; }, function (err) { lastSent.delete(k); onWriteError(err); return false; });
     chains.set(id, next);
@@ -1801,6 +1997,215 @@ body.has-bulk .spacer { height: 200px; }
     visibleRows().forEach(function (r) { if (r.pred) return; if (on) S.sel.add(r.id); else S.sel.delete(r.id); });
     renderList();
     renderBulk();
+  });
+
+  /* ---------- janela de divisão ---------- */
+  var SP = null;
+  function spBase() { return SP.mode === 'total' && SP.n > 1 ? SP.cents * SP.n : SP.cents; }
+  function spRowHtml(p, i) {
+    return '<li class="sprow" data-i="' + i + '">' +
+      '<div class="whobox"><i class="dot"></i><input class="input sp-who" type="text" maxlength="40" list="people" autocomplete="off" placeholder="Nome" aria-label="Nome da pessoa ' + (i + 1) + '"></div>' +
+      '<input class="input sp-val" type="text" inputmode="decimal" autocomplete="off" aria-label="Valor da pessoa ' + (i + 1) + '">' +
+      '<button class="sp-del" type="button" aria-label="Tirar a pessoa ' + (i + 1) + '">&times;</button></li>';
+  }
+  function spRead() {
+    Array.prototype.forEach.call(el.spList.children, function (li, i) {
+      var p = SP.people[i];
+      if (!p) return;
+      p.who = li.querySelector('.sp-who').value;
+      p.val = li.querySelector('.sp-val').value;
+    });
+  }
+  function spPaint() {
+    el.spList.innerHTML = SP.people.map(spRowHtml).join('');
+    Array.prototype.forEach.call(el.spList.children, function (li, i) {
+      li.querySelector('.sp-who').value = SP.people[i].who;
+      li.querySelector('.sp-val').value = SP.people[i].val;
+    });
+    Array.prototype.forEach.call(el.spMode.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === SP.mode ? 'true' : 'false'); });
+    spCalc();
+  }
+  /* Calcula as partes; devolve null (com o motivo em SP.err) quando não fecha. */
+  function spCompute() {
+    var base = spBase();
+    var list = [], seen = {}, err = '';
+    SP.people.forEach(function (p) {
+      var who = canonicalName(p.who);
+      var raw = clean(p.val);
+      if (!who && !raw) return;
+      var c = raw ? parseMoney(raw) : null;
+      if (!who) { err = err || 'Falta o nome de uma pessoa.'; return; }
+      var k = keyOf(who);
+      if (seen[k]) { err = err || who + ' aparece duas vezes.'; return; }
+      seen[k] = true;
+      if (raw && (c === null || c < 0)) { err = err || 'O valor de ' + who + ' não é um número válido.'; return; }
+      list.push({ who: who, c: c });
+    });
+    var given = 0, blanks = [];
+    list.forEach(function (x, i) { if (x.c === null) blanks.push(i); else given += x.c; });
+    var rest = base - given;
+    if (!err && blanks.length && rest < 0) err = 'Os valores passam do total em ' + money(-rest) + '.';
+    if (!err && !blanks.length && list.length && rest !== 0) err = rest > 0 ? 'Faltam ' + money(rest) + ' para fechar o total. Deixe em branco o valor de quem fica com o resto.' : 'Os valores passam do total em ' + money(-rest) + '.';
+    if (blanks.length && rest >= 0) {
+      var b = Math.floor(rest / blanks.length), r0 = rest - b * blanks.length;
+      blanks.forEach(function (i, j) { list[i].c = b + (j < r0 ? 1 : 0); list[i].auto = true; });
+    }
+    SP.err = err;
+    SP.list = list;
+    SP.restI = blanks.length ? blanks[0] : (list.length ? 0 : -1);
+    return err ? null : list;
+  }
+  function spCalc() {
+    var list = spCompute();
+    var base = spBase();
+    var h = '<div class="ln"><span>' + (SP.mode === 'total' && SP.n > 1 ? 'Compra toda (' + SP.n + ' × ' + money(SP.cents) + ')' : (SP.n > 1 ? 'Esta parcela' : 'Valor do lançamento')) + '</span><b>' + money(base) + '</b></div>';
+    if (SP.err) h += '<div class="bad">' + esc(SP.err) + '</div>';
+    else if (list && list.length) {
+      list.forEach(function (x) { h += '<div class="ln"><span>' + esc(x.who) + (x.auto ? ' (resto)' : '') + '</span><b>' + money(x.c) + '</b></div>'; });
+      if (SP.mode === 'total' && SP.n > 1 && list.length > 1) {
+        var inst = spSplit();
+        h += '<div class="inst">Na parcela ' + SP.q + ' de ' + SP.n + ': ' + inst.map(function (s) { return esc(s.who) + ' ' + money(s.cents); }).join(' · ') + '</div>';
+      }
+    }
+    el.spSum.innerHTML = h;
+    Array.prototype.forEach.call(el.spList.children, function (li, i) {
+      var p = SP.people[i];
+      var who = canonicalName(p.who);
+      var box = li.querySelector('.whobox');
+      box.classList.toggle('has', !!who);
+      if (who) box.style.setProperty('--h', hueOf(keyOf(who))); else box.style.removeProperty('--h');
+      var v = li.querySelector('.sp-val');
+      var hit = null;
+      if (SP.list) SP.list.forEach(function (x) { if (who && keyOf(x.who) === keyOf(who)) hit = x; });
+      v.placeholder = hit && hit.auto ? 'resto ' + fmtVal(hit.c) : (clean(p.val) ? '' : 'resto');
+      li.querySelector('.sp-del').disabled = SP.people.length <= 2;
+    });
+    el.spSave.disabled = !!SP.err || !list || !list.length;
+  }
+  function spSplit() {
+    var list = SP.list;
+    var ri = SP.restI < 0 ? 0 : SP.restI;
+    var arr = list.map(function (x, i) {
+      var o = { who: x.who, cents: x.c };
+      if (SP.mode === 'total' && SP.n > 1) o.tot = x.c;
+      if (i === ri) o.rest = true;
+      return o;
+    });
+    return SP.mode === 'total' && SP.n > 1 ? splitForInst(arr, SP.cents, SP.q, SP.n) : splitForInst(arr, SP.cents, 1, 1);
+  }
+  function openSplit(id) {
+    var r = S.byId.get(id);
+    if (!r || !S.canWrite) return;
+    var n = r.parcelas && r.parcelas > 1 ? r.parcelas : 1;
+    var hasTot = r.split && r.split.some(function (s) { return typeof s.tot === 'number'; });
+    SP = { id: id, cents: r.cents, n: n, q: r.parcela || 1, mode: n > 1 && (hasTot || !(r.split && r.split.length)) ? 'total' : 'parcela', people: [], err: '', list: null, restI: -1 };
+    if (r.split && r.split.length) {
+      SP.people = r.split.map(function (s) {
+        var v = SP.mode === 'total' ? (typeof s.tot === 'number' ? s.tot : s.cents * n) : s.cents;
+        return { who: s.who, val: s.rest ? '' : fmtVal(v) };
+      });
+    } else {
+      var o = clean(r.who);
+      SP.people = [{ who: o, val: '' }, { who: '', val: '' }];
+    }
+    el.spTitle.textContent = r.name;
+    el.spSub.textContent = dmy(r.date) + ' · ' + money(r.cents) + (n > 1 ? ' · parcela ' + SP.q + ' de ' + n : '');
+    el.spModeBox.hidden = n <= 1;
+    el.spMode.children[0].textContent = 'Da compra toda (' + money(r.cents * n) + ')';
+    el.spMode.children[1].textContent = 'De cada parcela (' + money(r.cents) + ')';
+    el.spRemove.hidden = !(r.split && r.split.length);
+    el.spOvl.hidden = false;
+    document.body.classList.add('dlg-open');
+    spPaint();
+    var empty = Array.prototype.filter.call(el.spList.querySelectorAll('.sp-who'), function (x) { return !x.value; })[0];
+    setTimeout(function () { (empty || el.spList.querySelector('.sp-val')).focus(); }, 30);
+  }
+  function closeSplit() {
+    SP = null;
+    el.spOvl.hidden = true;
+    document.body.classList.remove('dlg-open');
+  }
+  function writePatch(id, patch) {
+    if (!S.db || !S.canWrite) return Promise.resolve(false);
+    var prev = chains.get(id) || Promise.resolve();
+    var next = prev.then(function () { return S.db.collection(COL).doc(id).update(patch); })
+      .then(function () { return true; }, function (err) { onWriteError(err); return false; });
+    chains.set(id, next);
+    return next;
+  }
+  function saveSplit() {
+    if (!SP) return;
+    spRead();
+    if (!spCompute() || !SP.list.length) { spCalc(); return; }
+    var id = SP.id;
+    var patch;
+    if (SP.list.length === 1) patch = { who: SP.list[0].who, split: null };
+    else patch = { who: '', split: spSplit() };
+    lastSent.delete(id + '|who');
+    var many = SP.list.length;
+    closeSplit();
+    writePatch(id, patch).then(function (ok) {
+      if (ok) toast(many > 1 ? 'Divisão salva entre ' + plural(many, 'pessoa', 'pessoas') + '.' : 'Lançamento atribuído a ' + patch.who + '.');
+    });
+  }
+  el.spList.addEventListener('input', function () { if (!SP) return; spRead(); spCalc(); });
+  el.spList.addEventListener('change', function (e) {
+    if (!SP || !e.target.classList.contains('sp-who')) return;
+    e.target.value = canonicalName(e.target.value);
+    spRead(); spCalc();
+  });
+  el.spList.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sp-del');
+    if (!b || !SP) return;
+    spRead();
+    SP.people.splice(parseInt(b.closest('.sprow').getAttribute('data-i'), 10), 1);
+    spPaint();
+  });
+  el.spList.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveSplit(); } });
+  el.spAdd.addEventListener('click', function () {
+    if (!SP || SP.people.length >= 12) return;
+    spRead();
+    SP.people.push({ who: '', val: '' });
+    spPaint();
+    var w = el.spList.querySelectorAll('.sp-who');
+    w[w.length - 1].focus();
+  });
+  el.spMode.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b || !SP) return;
+    spRead();
+    var m = b.getAttribute('data-mode');
+    if (m === SP.mode) return;
+    // Converte o que já foi digitado para a nova base.
+    SP.people.forEach(function (p) {
+      var c = clean(p.val) ? parseMoney(p.val) : null;
+      if (c === null) return;
+      p.val = fmtVal(m === 'total' ? c * SP.n : Math.round(c / SP.n));
+    });
+    SP.mode = m;
+    spPaint();
+  });
+  el.spEqual.addEventListener('click', function () {
+    if (!SP) return;
+    spRead();
+    SP.people.forEach(function (p) { p.val = ''; });
+    spPaint();
+  });
+  el.spSave.addEventListener('click', saveSplit);
+  el.spClose.addEventListener('click', closeSplit);
+  el.spOvl.addEventListener('click', function (e) { if (e.target === el.spOvl) closeSplit(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SP) closeSplit(); });
+  el.spRemove.addEventListener('click', function () {
+    if (!SP) return;
+    var id = SP.id;
+    closeSplit();
+    writePatch(id, { who: '', split: null }).then(function (ok) { if (ok) toast('Divisão desfeita. O lançamento ficou sem dono.'); });
+  });
+  el.list.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.splitbtn, .whosplit, .spp');
+    if (!b || b.tagName !== 'BUTTON') return;
+    var li = b.closest('.row');
+    if (li && !li.classList.contains('pred')) openSplit(li.getAttribute('data-id'));
   });
 
   /* ---------- ações em lote ---------- */
@@ -1993,7 +2398,8 @@ body.has-bulk .spacer { height: 200px; }
       var hasWhat = !!clean(r.what);
       var what = hasWhat ? wrapText(probe, r.what, W.what, 3) : ['—'];
       var rcard = showCard && rowFat(r) ? cardName(rowFat(r)) : '';
-      var rh = Math.max(est.length, what.length, rcard ? 2 : 1) * LH + 12;
+      var rof = typeof r.of === 'number' ? 'de ' + moneyPlain(r.of) : '';
+      var rh = Math.max(est.length, what.length, rcard || rof ? 2 : 1) * LH + 12;
       if (y + rh > LIM) newPage(false, true);
       var ry = y;
       ops.push(function (c) {
@@ -2007,6 +2413,7 @@ body.has-bulk .spacer { height: 200px; }
         what.forEach(function (t, k) { c.fillText(t, X.what, by + k * LH); });
         if (r.parcela) { sp(c, '400 8.5px ' + F.mono, C.mute); c.fillText(r.parcela + ' de ' + r.parcelas + (r.pred ? ' prev.' : ''), X.parc, by); }
         sp(c, '500 9px ' + F.mono, r.cents < 0 ? C.credit : C.ink, 'right'); c.fillText(moneyPlain(r.cents), X.amt, by);
+        if (rof) { sp(c, '400 7.5px ' + F.sans, C.mute, 'right'); c.fillText(rof, X.amt, by + LH); }
         c.fillStyle = C.hair; c.fillRect(MX, ry + rh - 0.5, CW, 0.5);
       });
       y += rh;
@@ -2090,7 +2497,16 @@ body.has-bulk .spacer { height: 200px; }
       var what = clean(r.what) ? wrapText(probe, r.what, CW, 3) : [];
       var rfat = showCard ? rowFat(r) : null;
       var meta = dmy(r.date) + (r.parcela ? '  ·  Parcela ' + r.parcela + ' de ' + r.parcelas : '') + (r.pred ? '  ·  prevista' : '') + (rfat ? '  ·  ' + cardName(rfat) : '');
-      var rh = 14 + est.length * 18 + 17 + (what.length ? 4 + what.length * 17 : 0) + 10;
+      probe.font = '400 11.5px ' + F.mono;
+      var metaL = wrapText(probe, meta, CW, 2);
+      var part = '';
+      if (typeof r.of === 'number') {
+        part = r.parcela ? 'Compra dividida  ·  parcela de ' + moneyPlain(r.of) : 'Compra dividida  ·  valor total ' + moneyPlain(r.of);
+        if (typeof r.tot === 'number' && r.parcelas > 1) part += '  ·  sua parte na compra: ' + moneyPlain(r.tot);
+      }
+      probe.font = '500 12px ' + F.sans;
+      var partL = part ? wrapText(probe, part, CW, 2) : [];
+      var rh = 14 + est.length * 18 + 17 + (metaL.length - 1) * 15 + (partL.length ? 3 + partL.length * 15 : 0) + (what.length ? 4 + what.length * 17 : 0) + 10;
       if (y + rh > LIM) newPage(false);
       var ry = y;
       ops.push(function (c) {
@@ -2099,7 +2515,14 @@ body.has-bulk .spacer { height: 200px; }
         est.forEach(function (t, k) { c.fillText(t, MM, by + k * 18); });
         sp(c, '600 14px ' + F.mono, r.cents < 0 ? C.credit : C.ink, 'right'); c.fillText(amt, MW - MM, by);
         var my = by + (est.length - 1) * 18 + 17;
-        sp(c, '400 11.5px ' + F.mono, C.mute); c.fillText(meta, MM, my);
+        sp(c, '400 11.5px ' + F.mono, C.mute);
+        metaL.forEach(function (t, k) { c.fillText(t, MM, my + k * 15); });
+        my += (metaL.length - 1) * 15;
+        if (partL.length) {
+          sp(c, '500 12px ' + F.sans, accent);
+          partL.forEach(function (t, k) { c.fillText(t, MM, my + 18 + k * 15); });
+          my += 3 + partL.length * 15;
+        }
         sp(c, '400 13px ' + F.sans, C.ink);
         what.forEach(function (t, k) { c.fillText(t, MM, my + 20 + k * 17); });
         c.fillStyle = C.hair; c.fillRect(MM, ry + rh - 0.75, CW, 0.75);
@@ -2743,6 +3166,21 @@ body.has-bulk .spacer { height: 200px; }
     });
   }
 
+  /* A parcela anterior da mesma compra, no mesmo cartão, que já tenha dono, divisão ou descrição. */
+  function prevInstallment(fat, it) {
+    var f = fatById(fat);
+    var gk = f ? f.gk : '';
+    var ck = chainKey({ date: it.date, cents: it.cents, parcelas: it.parcelas, name: it.name, raw: '' });
+    var best = null;
+    S.allRows.forEach(function (r) {
+      if (!r.parcela || r.parcela >= it.parcela || r.parcelas !== it.parcelas) return;
+      var rf = fatById(fatOf(r));
+      if ((rf ? rf.gk : '') !== gk || chainKey(r) !== ck) return;
+      if (!(r.split && r.split.length) && !clean(r.who) && !clean(r.what)) return;
+      if (!best || r.parcela > best.parcela) best = r;
+    });
+    return best;
+  }
   function saveImport() {
     if (IMP.state !== 'review' || !S.db) return;
     var picks = IMP.items.filter(function (it) { return it.on && validItem(it); });
@@ -2752,7 +3190,7 @@ body.has-bulk .spacer { height: 200px; }
     var ord = S.allRows.reduce(function (m, r) { return Math.max(m, r.ord || 0); }, 0);
     var fat = isAll() ? (el.impDest.value || (viewFats().filter(function (f) { return !f.virtual; })[0] || {}).id) : (S.fat || F0);
     if (isVirtual()) { toast('Esta fatura ainda não foi criada. Toque em Criar esta fatura antes de adicionar lançamentos.'); IMP.state = 'review'; renderImp(); return; }
-    var done = 0;
+    var done = 0, inherited = 0;
     var failed = null;
     var chain = Promise.resolve();
     picks.forEach(function (it) {
@@ -2762,6 +3200,13 @@ body.has-bulk .spacer { height: 200px; }
         var d = { ord: ord, date: it.date, name: it.name, cents: it.cents, what: '', who: '', fatura: fat };
         if (it.via) d.via = it.via;
         if (it.parcela) { d.parcela = it.parcela; d.parcelas = it.parcelas; }
+        var prevR = it.parcela > 1 ? prevInstallment(fat, it) : null;
+        if (prevR) {
+          d.what = prevR.what || '';
+          if (prevR.split && prevR.split.length) d.split = splitForInst(prevR.split, it.cents, it.parcela, it.parcelas);
+          else d.who = clean(prevR.who);
+          inherited++;
+        }
         return S.db.collection(COL).doc().set(d).then(function () {
           it.saved = true;
           done++;
@@ -2781,7 +3226,8 @@ body.has-bulk .spacer { height: 200px; }
       IMP = impIdle();
       renderImp();
       if (S.view.indexOf('p:') === 0) { S.view = 'all'; renderAll(); }
-      toast(plural(done, 'lançamento adicionado', 'lançamentos adicionados') + ' à fatura ' + (fatById(fat) ? fatById(fat).name : '') + '.');
+      toast(plural(done, 'lançamento adicionado', 'lançamentos adicionados') + ' à fatura ' + (fatById(fat) ? fatById(fat).name : '') + '.' +
+        (inherited ? ' ' + (inherited === 1 ? '1 parcela já veio' : inherited + ' parcelas já vieram') + ' com o dono e a divisão da parcela anterior.' : ''));
     });
   }
 
@@ -3377,6 +3823,7 @@ body.has-bulk .spacer { height: 200px; }
       if (r.via) d.via = r.via;
       if (r.parcela) { d.parcela = r.parcela; d.parcelas = r.parcelas; }
       if (r.raw) d.raw = r.raw;
+      if (r.split && r.split.length) d.split = r.split;
       return d;
     });
   }
@@ -3391,6 +3838,8 @@ body.has-bulk .spacer { height: 200px; }
     if (p >= 1 && t >= 1 && p <= t && t <= 99) { d.parcela = p; d.parcelas = t; }
     if (typeof x.raw === 'string' && clean(x.raw)) d.raw = clean(x.raw).slice(0, 80);
     if (typeof x.fatura === 'string' && FAT_ID.test(x.fatura)) d.fatura = x.fatura;
+    var spl = cleanSplit(x.split, d.cents);
+    if (spl) { d.split = spl; d.who = ''; }
     var id = typeof x.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9_\-]{0,39}$/.test(x.id) ? x.id : '';
     return { id: id, data: d };
   }
@@ -3489,7 +3938,8 @@ body.has-bulk .spacer { height: 200px; }
         parcela: x.parcela || null, parcelas: x.parcelas || null, cents: x.cents,
         what: typeof x.what === 'string' ? x.what : '', who: typeof x.who === 'string' ? x.who : '',
         raw: typeof x.raw === 'string' ? x.raw : '',
-        fatura: typeof x.fatura === 'string' ? x.fatura : ''
+        fatura: typeof x.fatura === 'string' ? x.fatura : '',
+        split: cleanSplit(x.split, x.cents)
       });
     });
     S.allRows = rows;
